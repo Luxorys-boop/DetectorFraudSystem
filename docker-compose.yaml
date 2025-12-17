@@ -1,0 +1,56 @@
+services:
+  detector:
+    image: detectormodule
+    ports:
+      - "5400:5400"
+    container_name: DetectorModule
+    networks:
+      - fraudappnet
+
+  neomodule:
+    image: neomodule
+    container_name: NeoModule
+    ports:
+      - "5300:5300"
+    networks:
+      - fraudappnet
+    depends_on:
+      - neo4j
+
+  neo4j:
+    image: neo4j
+    container_name: NeoBase
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/neo4j123
+    networks:
+      - fraudappnet
+
+  mongomodule:
+    image: mongomodule
+    container_name: MongoModule
+    environment:
+      - MONGO_HOST=MongoBase
+    ports:
+      - "8000:8000"
+    networks:
+      - fraudappnet
+    depends_on:
+      - mongodb
+
+  mongodb:
+    image: mongo:latest
+    container_name: MongoBase
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    ports:
+      - "27017:27017"
+    networks:
+      - fraudappnet
+
+networks:
+  fraudappnet:
+    driver: bridge
